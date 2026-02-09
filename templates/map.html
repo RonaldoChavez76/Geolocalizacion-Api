@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Mapas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { 
+            height: 450px; 
+            width: 100%; 
+            border-radius: 0 0 8px 8px; 
+        }
+        .card-map { border-radius: 8px; overflow: hidden; }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/">Geolocalización App</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-3">Buscar un lugar</h4>
+                        <form method="POST" class="d-flex gap-2">
+                            <input type="text" name="lugar" class="form-control" placeholder="Ej: Guanajuato, México" required>
+                            <button type="submit" class="btn btn-success px-4">Buscar</button>
+                        </form>
+                        
+                        {% if error %}
+                        <div class="alert alert-danger mt-3 mb-0" role="alert">
+                            {{ error }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if lat %}
+                <div class="card shadow card-map mb-5">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-primary">{{ nombre }}</h5>
+                        <small class="text-muted">Lat: {{ lat }} | Lon: {{ lon }}</small>
+                    </div>
+                    <div id="map"></div>
+                </div>
+
+                <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+                <script>
+                    var map = L.map('map').setView([{{ lat }}, {{ lon }}], 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(map);
+
+                    L.marker([{{ lat }}, {{ lon }}]).addTo(map)
+                        .bindPopup("{{ nombre }}")
+                        .openPopup();
+                </script>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
